@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Agente que varre o YouTube em vários idiomas atrás de canais pequenos com vídeos fora da curva e confere se o nicho já existe no Brasil.">
+<title>Agente de Nicho</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#061820;--p:#0b2630;--p2:#0f313d;--ln:#1b4b58;--ink:#e6f6fa;--mut:#8db3bd;--cy:#3fd4ea;--or:#ffa31a;--rd:#ff5252;--gr:#36d69c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#0d3a47 0,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.big{font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:40px;padding:0 14px;background:var(--p2);border:1px solid var(--ln);font-weight:600}
+button:hover{border-color:var(--cy)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+button.go{background:var(--or);color:#1a1000;border-color:var(--or);font-family:Archivo;font-stretch:112%;font-weight:800;font-size:17px;min-height:50px;padding:0 26px}
+button.go:disabled{opacity:.5;cursor:wait}
+input,select{background:#071e26;border:1px solid var(--ln);border-radius:10px;min-height:42px;padding:0 12px;font-size:16px;width:100%}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:5px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 18px}
+header{display:flex;align-items:center;gap:14px;padding:18px 0;flex-wrap:wrap}
+header h1{font-size:26px}
+header .sp{flex:1}
+.orb{width:46px;height:46px;flex:none}
+.quota{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.qbar{width:110px;height:6px;border-radius:3px;background:#0a2d37;overflow:hidden}
+.qbar i{display:block;height:100%;background:var(--cy)}
+.panel{background:linear-gradient(180deg,var(--p),#08202a);border:1px solid var(--ln);border-radius:18px;padding:20px}
+.mission{display:grid;gap:16px}
+.tipbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#0d2f2a;border:1px solid #1f6b52;border-radius:14px;padding:10px 14px;margin-bottom:16px}
+.bulb{color:var(--or);flex:none;display:grid}
+.tiptxt{flex:1 1 300px;font-size:15px;line-height:1.45}
+.tiptxt b{color:var(--or)}
+.tipnav{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.tipnav button{min-height:36px;padding:0 12px;font-size:14px}
+.tipnav #tipPrev,.tipnav #tipNext{width:40px;padding:0;font-size:20px;line-height:1}
+.bubble{position:fixed;right:18px;bottom:18px;z-index:5;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 18px 0 14px;border-radius:999px;background:var(--or);color:#1a1000;border-color:var(--or);font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.tiplist{margin:0;padding-left:22px;display:grid;gap:12px}
+.tiplist li{line-height:1.5}.tiplist b{color:var(--or)}
+@media(prefers-reduced-motion:no-preference){.tiptxt{transition:opacity .25s}.tiptxt.fade{opacity:0}}
+.mh{font-size:22px;margin-bottom:10px}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px}
+.mode{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;padding:10px 14px;min-height:62px;border-radius:12px;background:#071e26}
+.mode b{font-size:15px}.mode small{font-size:12px;color:var(--mut);font-weight:500;line-height:1.3}
+.mode[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#1a1000}.mode[aria-pressed=true] small{color:#3d2700}
+.ask{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.ask .f{flex:1 1 320px}
+.ask input{min-height:50px;font-size:17px;border-color:#2a6a7a}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:36px;padding:0 12px;border-radius:999px;font-size:14px;background:transparent;color:var(--mut)}
+.chip[aria-pressed=true]{background:var(--cy);color:#022;border-color:var(--cy)}
+.hint{font-size:13px;color:var(--mut)}
+.hint b{color:var(--ink)}
+.status{display:none;margin-top:16px;padding:14px 16px;border-radius:14px;border:1px solid var(--ln);background:#071d25;font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--cy)}
+.status.on{display:block}
+.prog{height:4px;background:#0a2d37;border-radius:2px;margin-top:10px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--or);transition:width .3s}
+.err{display:none;margin-top:16px;padding:14px 16px;border-radius:14px;border:1px solid #6b2b2b;background:#2a1013;color:#ffd0d0}
+.err.on{display:block}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:26px 0 14px}
+.bar h2{font-size:24px;margin-right:auto}
+.tabs{display:flex;gap:6px}
+.tabs button[aria-selected=true]{background:var(--ink);color:#041419;border-color:var(--ink)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;padding-bottom:96px}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card:hover{border-color:#2d7385}
+.th{position:relative;display:block;aspect-ratio:16/9;background:#03121a}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th .play{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .15s;background:rgba(0,0,0,.35)}
+.th:hover .play,.th:focus-visible .play{opacity:1}
+.play span{width:64px;height:44px;border-radius:12px;background:var(--rd);display:grid;place-items:center}
+.tag{position:absolute;font-size:12px;font-weight:700;padding:3px 8px;border-radius:7px;background:rgba(3,18,26,.85)}
+.tl{top:8px;left:8px;color:var(--cy)}
+.br{bottom:8px;right:8px}
+.mult{position:absolute;top:8px;right:8px;background:var(--or);color:#1a1000;font-family:Archivo;font-stretch:112%;font-weight:900;font-size:22px;padding:2px 10px;border-radius:9px;line-height:1.2}
+.cb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:9px;flex:1}
+.t{font-weight:600;font-size:15px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-decoration:none}
+.t:hover{text-decoration:underline}
+.pt{font-size:13px;color:var(--mut);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ch{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.ch img{width:26px;height:26px;border-radius:50%;flex:none;background:#123}
+.ch a{color:var(--ink);font-weight:600;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch a:hover{text-decoration:underline}
+.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.st div{background:#08202a;border-radius:9px;padding:6px 4px}
+.st b{display:block;font-family:Archivo;font-stretch:108%;font-size:16px}
+.st small{font-size:11px;color:var(--mut)}
+.bd{display:flex;flex-wrap:wrap;gap:6px}
+.bd span{font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;border:1px solid}
+.posted{font-size:13px;color:var(--mut)}.posted b{color:var(--ink)}
+.brv{min-height:0;padding:7px 10px;text-align:left;font-size:13px;font-weight:700;border:0;border-radius:9px}
+.b-fmt{color:#1a1000;background:var(--cy);border-color:var(--cy)}
+.b-val{color:var(--cy);border-color:#1f6070}
+.b-novo{color:var(--gr);border-color:#1f6b52}
+.b-tema{color:var(--or);border-color:#7a5212}
+.b-um{color:#ff9e9e;border-color:#7a2d2d}
+.act{display:flex;gap:8px;margin-top:auto}
+.act button,.act a{flex:1;font-size:13px;min-height:40px;display:grid;place-items:center;text-decoration:none;border-radius:10px;border:1px solid var(--ln);background:var(--p2);font-weight:600;padding:0 8px}
+.act a.w{background:var(--rd);border-color:var(--rd);color:#fff}
+.act .sv{flex:0 0 44px}
+.act .sv[aria-pressed=true]{color:var(--or);border-color:var(--or)}
+.empty{grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--mut)}
+.empty h3{font-size:22px;color:var(--ink);margin-bottom:8px}
+dialog{background:var(--p);color:var(--ink);border:1px solid var(--ln);border-radius:18px;padding:0;width:min(720px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(0,8,12,.75)}
+.dh{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--ln);position:sticky;top:0;background:var(--p);z-index:1}
+.dh h3{font-size:20px;flex:1}
+.db{padding:18px;display:grid;gap:14px}
+.steps{margin:0;padding-left:20px;display:grid;gap:6px}
+.steps a{color:var(--cy)}
+.verdict{padding:14px 16px;border-radius:12px;font-family:Archivo;font-stretch:110%;font-weight:800;font-size:20px}
+.v-open,.brv.v-open{background:#0d3a2c;color:var(--gr)}
+.v-mid,.brv.v-mid{background:#3a2c0d;color:var(--or)}
+.v-full,.brv.v-full{background:#3a1212;color:#ff8a8a}
+.br-list{display:grid;gap:8px}
+.br-it{display:flex;gap:10px;align-items:center;text-decoration:none;padding:6px;border-radius:10px;border:1px solid var(--ln)}
+.br-it:hover{border-color:var(--cy)}
+.br-it img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:7px;flex:none}
+.br-it .x{font-size:13px;line-height:1.35}
+.br-it .x b{display:block;font-weight:600;margin-bottom:2px}
+.keyrow{display:flex;gap:8px}
+.keyrow input{flex:1}
+.setup{max-width:760px;margin:30px auto 0}
+.setup h2{font-size:28px;margin-bottom:6px}
+@media(max-width:600px){header h1{font-size:21px}.bar h2{font-size:20px}}
+@media(prefers-reduced-motion:no-preference){.orb .ring{transform-origin:50% 50%;animation:spin 14s linear infinite}.scan .orb .ring{animation-duration:2s}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header id="hdr">
+  <svg class="orb" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="#1b4b58" stroke-width="2"/><g class="ring"><circle cx="24" cy="24" r="17" fill="none" stroke="#3fd4ea" stroke-width="3" stroke-dasharray="6 4"/></g><circle cx="24" cy="24" r="9" fill="#0f313d" stroke="#3fd4ea" stroke-width="2"/><circle cx="24" cy="24" r="3.5" fill="#ffa31a"/></svg>
+  <div><h1>Agente de Nicho</h1><div class="hint">Caça vídeos que explodiram em canais pequenos, em vários idiomas</div></div>
+  <div class="sp"></div>
+  <div class="quota" title="A API do YouTube dá 10.000 unidades por dia. Zera à meia-noite do horário do Pacífico (5h no Brasil)."><span id="qtxt">Cota hoje: 0 / 10.000</span><span class="qbar"><i id="qfill"></i></span></div>
+  <button id="btnKey" type="button">Chave da API</button>
+</header>
+<div class="tipbar" id="tipbar" role="region" aria-label="Dicas">
+  <span class="bulb" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></span>
+  <div class="tiptxt" id="tiptxt" aria-live="polite"></div>
+  <div class="tipnav"><button type="button" id="tipPrev" aria-label="Dica anterior">‹</button><span id="tipN"></span><button type="button" id="tipNext" aria-label="Próxima dica">›</button><button type="button" id="tipAll">Ver todas</button></div>
+</div>
+
+<section id="setup" class="setup panel" hidden>
+  <h2>Primeiro passo: sua chave do YouTube</h2>
+  <p class="hint">A ferramenta conversa direto com a API oficial do YouTube, que é de graça. Você só precisa criar uma chave uma vez (leva uns 5 minutos):</p>
+  <ol class="steps">
+    <li>Abra o <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud Console</a> com sua conta Google e crie um projeto (qualquer nome, ex.: "agente-nicho").</li>
+    <li>Ative a <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a> nesse projeto (botão <b>Ativar</b>).</li>
+    <li>Vá em <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciais</a> → <b>Criar credenciais</b> → <b>Chave de API</b>.</li>
+    <li>Copie a chave (começa com <b>AIza</b>) e cole aqui embaixo.</li>
+  </ol>
+  <div class="keyrow" style="margin-top:14px"><input id="keyIn1" type="password" placeholder="Cole sua chave aqui (AIza...)" autocomplete="off" aria-label="Chave da API do YouTube"><button id="keySave1" class="go" type="button">Salvar</button></div>
+  <p class="hint">A chave fica guardada só neste navegador, neste computador.</p>
+</section>
+
+<main id="app" hidden>
+<section class="panel mission">
+  <div><h2 class="mh">O que minerar?</h2><div class="modes" id="modes"></div></div>
+  <div class="ask">
+    <div class="f"><label for="q">Ou escreva um tema em português (opcional: se escrever, ele usa o tema no lugar do botão)</label><input id="q" placeholder="ex.: dinossauros, oceano, Roma antiga…" autocomplete="off"></div>
+    <button id="go" class="go" type="button" style="align-self:end">Iniciar missão</button>
+  </div>
+  <div><label>Idiomas que o agente vai varrer</label><div class="chips" id="langs"></div></div>
+  <div class="row">
+    <div><label for="period">Publicados nos últimos</label><select id="period"><option value="7">7 dias</option><option value="30" selected>30 dias</option><option value="90">90 dias</option><option value="180">6 meses</option><option value="365">1 ano</option></select></div>
+    <div><label for="dur">Buscar</label><select id="dur"><option value="short">Só Shorts</option><option value="long" selected>Só vídeos longos</option><option value="any">Shorts e longos</option></select></div>
+    <div><label for="auto">Conferir o Brasil sozinho</label><select id="auto"><option value="0">Não, confiro no cartão</option><option value="3">Nos 3 melhores</option><option value="5" selected>Nos 5 melhores</option><option value="10">Nos 10 melhores</option></select></div>
+    <div><label for="depth">Profundidade</label><select id="depth"><option value="1">Rápida · 1 por idioma</option><option value="2" selected>Normal · 2 por idioma</option><option value="4">Profunda · 4 por idioma</option></select></div>
+  </div>
+  <div class="hint" id="cost"></div>
+  <div class="status" id="status"><span id="stxt"></span><div class="prog"><i id="pfill"></i></div></div>
+  <div class="err" id="err"></div>
+</section>
+
+<div class="bar">
+  <h2 id="rtitle">Resultados</h2>
+  <div class="tabs" role="tablist"><button id="tabR" role="tab" aria-selected="true" type="button">Resultados</button><button id="tabS" role="tab" aria-selected="false" type="button">Salvos (<span id="nSaved">0</span>)</button></div>
+  <button id="csv" type="button">Exportar planilha</button>
+</div>
+<div class="filters">
+  <div><label for="fSubs">Canal com no máximo</label><select id="fSubs"><option value="1000">1 mil inscritos</option><option value="5000">5 mil inscritos</option><option value="10000" selected>10 mil inscritos</option><option value="50000">50 mil inscritos</option><option value="100000">100 mil inscritos</option><option value="1e12">Qualquer tamanho</option></select></div>
+  <div><label for="fMult">Vídeo fez pelo menos</label><select id="fMult"><option value="3">3x a média do canal</option><option value="5">5x a média</option><option value="10" selected>10x a média</option><option value="20">20x a média</option><option value="50">50x a média</option></select></div>
+  <div><label for="fViews">Views mínimas</label><select id="fViews"><option value="1000">1 mil</option><option value="10000" selected>10 mil</option><option value="50000">50 mil</option><option value="100000">100 mil</option><option value="500000">500 mil</option></select></div>
+  <div><label for="fSort">Ordenar por</label><select id="fSort"><option value="mult">Maior multiplicador</option><option value="views">Mais views</option><option value="vpd">Views por dia</option><option value="new">Mais recentes</option></select></div>
+  <div><label for="fFmt">Mostrar</label><select id="fFmt"><option value="">Shorts e longos</option><option value="short">Só Shorts</option><option value="long">Só longos</option></select></div>
+  <div><label for="fLang">Idioma</label><select id="fLang"><option value="">Todos</option></select></div>
+</div>
+<div class="grid" id="grid"></div>
+</main>
+</div>
+
+<button type="button" class="bubble" id="bubble" aria-label="Abrir dicas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>Dicas</button>
+<dialog id="dTips">
+  <div class="dh"><h3>Dicas para minerar bem</h3><button type="button" data-close>Fechar</button></div>
+  <div class="db"><ol class="tiplist" id="tipList"></ol></div>
+</dialog>
+
+<dialog id="dKey">
+  <div class="dh"><h3>Chave da API do YouTube</h3><button type="button" data-close>Fechar</button></div>
+  <div class="db">
+    <div class="keyrow"><input id="keyIn2" type="password" placeholder="AIza..." autocomplete="off" aria-label="Chave da API do YouTube"><button id="keyShow" type="button">Mostrar</button><button id="keySave2" class="go" type="button" style="min-height:42px">Salvar</button></div>
+    <p class="hint">Não tem uma? Crie no <a style="color:var(--cy)" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Console</a> → Criar credenciais → Chave de API (com a YouTube Data API v3 ativada no projeto).</p>
+    <p class="hint">Custo de cada busca no YouTube: 100 unidades da cota diária de 10.000. Ler números de vídeos e canais custa quase nada.</p>
+  </div>
+</dialog>
+
+<dialog id="dBr">
+  <div class="dh"><h3>Conferindo o Brasil</h3><button type="button" data-close>Fechar</button></div>
+  <div class="db">
+    <div class="hint" id="brOrig"></div>
+    <div><label for="brQ">Buscar no YouTube Brasil por</label><div class="keyrow"><input id="brQ" autocomplete="off"><button id="brGo" class="go" type="button" style="min-height:42px">Conferir</button></div><div class="hint" style="margin-top:6px">Dica: deixe só as palavras-chave do tema. Custa 100 unidades.</div></div>
+    <div id="brOut"></div>
+  </div>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const LANGS=[
+ {c:'en',n:'Inglês',rg:'US',on:1,seeds:['how','why','what if','the story of','explained','history of','facts about','documentary','what happened to','the truth about']},
+ {c:'es',n:'Espanhol',rg:'MX',on:1,seeds:['cómo','por qué','historia de','qué pasaría si','explicado','curiosidades','documental','la verdad sobre','qué pasó con']},
+ {c:'de',n:'Alemão',rg:'DE',on:1,seeds:['wie','warum','geschichte','erklärt','was wäre wenn','doku','die wahrheit über']},
+ {c:'fr',n:'Francês',rg:'FR',on:0,seeds:['comment','pourquoi','histoire de','expliqué','et si','documentaire','la vérité sur']},
+ {c:'it',n:'Italiano',rg:'IT',on:0,seeds:['come','perché','storia di','spiegato','documentario','cosa succede se']},
+ {c:'ja',n:'Japonês',rg:'JP',on:1,seeds:['方法','なぜ','歴史','解説','もしも','ドキュメンタリー']},
+ {c:'ko',n:'Coreano',rg:'KR',on:0,seeds:['방법','왜','역사','설명','다큐멘터리']},
+ {c:'hi',n:'Hindi',rg:'IN',on:0,seeds:['कैसे','क्यों','इतिहास','सच्चाई']}
+];
+const MODES=[
+ {k:'dark',n:'Canal dark: tudo',d:'Mistura todos os formatos sem rosto'},
+ {k:'all',n:'Tudo que está viralizando',d:'Sem assunto: o que explodiu no período'},
+ {k:'terror',n:'Histórias de terror',d:'Relatos, creepypasta, lendas',s:{en:['scary stories','horror story animated','true scary stories','creepypasta'],es:['historias de terror','relatos de terror','historia de terror animada','creepypasta'],de:['gruselgeschichten','horror geschichte','creepypasta deutsch'],fr:["histoires d'horreur",'creepypasta','histoire effrayante'],it:['storie horror','creepypasta italiano','storie paurose'],ja:['怖い話','ホラー 朗読','都市伝説'],ko:['무서운 이야기','공포 썰','괴담'],hi:['horror story hindi','bhoot ki kahani','darawani kahani']}},
+ {k:'mapa',n:'Mapas',d:'Mapas animados, geografia, fronteiras',s:{en:['map animation','geography','every country','map comparison','history on a map'],es:['mapa animado','geografía','cada país','historia en mapa'],de:['karte animation','geografie','jedes land'],fr:['carte animée','géographie','chaque pays'],it:['mappa animata','geografia','ogni paese'],ja:['地図','地理','国境'],ko:['지도','지리','국경'],hi:['map animation hindi','bhugol','naksha']}},
+ {k:'fruta',n:'Novelinhas com IA',d:'Frutas, bichos e objetos com história',s:{en:['fruit drama','ai fruit story','fruit love story','ai animation story','talking animals ai'],es:['novela de frutas','historia de frutas ia','drama de frutas','animales ia historia'],de:['obst drama','ki geschichte obst'],fr:['drame de fruits','histoire fruits ia'],it:['dramma frutta','storia frutta ia'],ja:['フルーツ ドラマ','AI アニメ 物語'],ko:['과일 드라마','AI 애니메이션 이야기'],hi:['fruit kahani','ai cartoon kahani']}},
+ {k:'anim',n:'Animações',d:'Histórias animadas 2D e 3D',cat:'1',s:{en:['animation','animated story','3d animation','animated short film','story animation'],es:['animación','historia animada','animación 3d','cortometraje animado'],de:['animation','animierte geschichte','3d animation','animationsfilm'],fr:['animation','histoire animée','animation 3d','court métrage animé'],it:['animazione','storia animata','animazione 3d','cortometraggio animato'],ja:['アニメーション','3dアニメーション','短編アニメ','アニメ 物語'],ko:['애니메이션','3d 애니메이션','단편 애니메이션'],hi:['animation story','कार्टून कहानी','3d animation hindi']}},
+ {k:'novela',n:'Novelinhas',d:'Mini dramas e histórias em capítulos',s:{en:['animated drama','mini drama','sad story animation','animated series episode','story of a poor'],es:['novela animada','mini drama','historia triste animada','serie animada capítulo','historia de una pobre'],de:['animiertes drama','traurige geschichte animation','mini drama'],fr:['drame animé','histoire triste animée','mini drama'],it:['dramma animato','storia triste animata','mini drama'],ja:['ショートドラマ','感動 アニメ','漫画動画'],ko:['웹드라마 애니','감동 애니메이션','썰 애니메이션'],hi:['hindi kahani','moral stories','dukhi kahani']}},
+ {k:'quiz',n:'Quiz',d:'Adivinhe, teste, perguntas',s:{en:['quiz','guess the','can you guess','trivia quiz','only 1% can'],es:['quiz','adivina el','test de','solo el 1%','preguntas de cultura general'],de:['quiz','errätst du','wissensquiz','rate mal'],fr:['quiz','devine le','test de culture générale'],it:['quiz','indovina il','test di cultura generale'],ja:['クイズ','雑学クイズ','脳トレ'],ko:['퀴즈','상식 퀴즈','맞혀보세요'],hi:['quiz in hindi','paheliyan','gk quiz']}},
+ {k:'doc',n:'Documentários',d:'História, mistérios, crimes, natureza',s:{en:['documentary','the history of','what happened to','the untold story','mystery of'],es:['documental','la historia de','qué pasó con','el misterio de'],de:['doku','dokumentation','die geschichte von','das rätsel'],fr:['documentaire',"l'histoire de",'le mystère de'],it:['documentario','la storia di','il mistero di'],ja:['ドキュメンタリー','歴史','未解決','謎'],ko:['다큐멘터리','역사','미스터리'],hi:['documentary hindi','rahasya','itihas']}},
+ {k:'fatos',n:'Curiosidades',d:'Fatos, "você sabia", top 10',s:{en:['facts','did you know','top 10',"things you didn't know",'amazing facts'],es:['curiosidades','sabías que','top 10','datos curiosos'],de:['fakten','wusstest du','top 10','krasse fakten'],fr:['le saviez-vous','top 10','faits incroyables'],it:['curiosità','lo sapevi che','top 10'],ja:['雑学','知らないと損','ランキング'],ko:['잡학','알고 계셨나요','top 10'],hi:['amazing facts','rochak tathya','top 10 hindi']}},
+ {k:'ese',n:'E se…?',d:'Simulações e hipóteses',s:{en:['what if','what would happen if','simulation'],es:['qué pasaría si','y si','simulación'],de:['was wäre wenn','was passiert wenn','simulation'],fr:['et si','que se passerait-il si','simulation'],it:['e se','cosa succederebbe se','simulazione'],ja:['もしも','どうなる','シミュレーション'],ko:['만약','어떻게 될까','시뮬레이션'],hi:['kya hoga agar','what if hindi']}},
+ {k:'comp',n:'Comparações',d:'Tamanho, escala, evolução, linha do tempo',s:{en:['size comparison','comparison 3d','scale comparison','evolution of','timeline'],es:['comparación de tamaño','comparación 3d','evolución de','línea de tiempo'],de:['größenvergleich','vergleich 3d','entwicklung von','zeitstrahl'],fr:['comparaison de taille','évolution de','chronologie'],it:['confronto dimensioni','evoluzione di','linea del tempo'],ja:['大きさ比較','比較','進化'],ko:['크기 비교','비교','진화'],hi:['size comparison','tulna','evolution']}},
+ {k:'expl',n:'Explicações animadas',d:'Como funciona, ciência, corpo humano',s:{en:['how it works','explained animation','science animation','inside the human body'],es:['cómo funciona','explicado animación','ciencia animada','cuerpo humano'],de:['wie funktioniert','erklärt animation','wissenschaft animation'],fr:['comment ça marche','expliqué animation','science animation'],it:['come funziona','spiegato animazione','scienza animata'],ja:['仕組み','解説 アニメーション','科学'],ko:['원리','설명 애니메이션','과학'],hi:['kaise kaam karta hai','science animation hindi']}},
+ {k:'satisf',n:'Satisfatórios e 3D',d:'Loops, física, simulações hipnóticas',s:{en:['satisfying','oddly satisfying','3d satisfying','marble run','physics simulation'],es:['satisfactorio','video relajante','animación satisfactoria'],de:['satisfying','befriedigend video'],fr:['satisfaisant','vidéo satisfaisante'],it:['soddisfacente','video rilassante'],ja:['気持ちいい','癒し 動画'],ko:['힐링 영상','만족스러운'],hi:['satisfying video']}}
+];
+const LS={get(k,d){try{const v=localStorage.getItem('an_'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('an_'+k,JSON.stringify(v))}catch{}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:1});
+const nfull=new Intl.NumberFormat('pt-BR');
+const N=x=>x==null?'—':nf.format(x);
+const COST={search:100,videos:1,channels:1};
+
+let KEY=LS.get('key','');
+let langOn=LS.get('langs',null)||LANGS.filter(l=>l.on).map(l=>l.c);
+let pool=LS.get('pool',[]);        // all candidate videos from the last mission
+let saved=LS.get('saved',{});      // id -> video
+let view='r';
+let busy=false;
+let mode=LS.get('mode','dark');if(!MODES.some(m=>m.k===mode))mode='dark';
+const isShort=v=>v.dur>0&&v.dur<=180;
+
+/* ---------- quota (resets at midnight Pacific time, like Google) ---------- */
+const pday=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
+function quota(add){let q=LS.get('quota',{d:'',u:0});if(q.d!==pday())q={d:pday(),u:0};if(add){q.u+=add;LS.set('quota',q)}
+ $('qtxt').textContent='Cota hoje: '+nfull.format(q.u)+' / 10.000';$('qfill').style.width=Math.min(100,q.u/100)+'%';$('qfill').style.background=q.u>8000?'var(--rd)':'var(--cy)';return q.u}
+
+/* ---------- APIs ---------- */
+class ApiErr extends Error{constructor(m,r){super(m);this.reason=r}}
+async function yt(path,params){
+ const u='https://www.googleapis.com/youtube/v3/'+path+'?'+new URLSearchParams({...params,key:KEY});
+ let r,j;
+ try{r=await fetch(u);j=await r.json()}catch(e){throw new ApiErr('Sem conexão com o YouTube. Confira sua internet.','net')}
+ quota(COST[path]||1);
+ if(!r.ok||j.error){
+  const e=j.error||{},why=(e.errors&&e.errors[0]&&e.errors[0].reason)||e.status||'';
+  const msg=/quota/i.test(why)?'A cota diária da API acabou. Ela volta às 5h (horário de Brasília).':
+   /keyInvalid|API_KEY_INVALID/i.test(why)||/API key not valid/i.test(e.message||'')?'Essa chave da API não é válida. Confira se copiou inteira.':
+   /accessNotConfigured|SERVICE_DISABLED/i.test(why)||/has not been used|disabled/i.test(e.message||'')?'A YouTube Data API v3 ainda não está ativada no seu projeto do Google Cloud.':
+   'O YouTube respondeu com erro: '+(e.message||r.status);
+  throw new ApiErr(msg,why)}
+ return j}
+async function tr(text,tl,sl='auto'){
+ try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl='+sl+'&tl='+tl+'&q='+encodeURIComponent(text));const j=await r.json();return j[0].map(s=>s[0]).join('')}catch{return null}}
+async function trMany(list,tl){ // translate many short lines, in chunks
+ const out=new Array(list.length).fill(null);let i=0;
+ while(i<list.length){let chunk=[],len=0;
+  while(i+chunk.length<list.length&&chunk.length<25&&len+list[i+chunk.length].length<1200){len+=list[i+chunk.length].length+1;chunk.push(list[i+chunk.length].replace(/\n/g,' '))}
+  if(!chunk.length)chunk=[list[i].slice(0,1200)];
+  const t=await tr(chunk.join('\n'),tl);const parts=t?t.split('\n'):[];
+  chunk.forEach((_,k)=>out[i+k]=parts.length===chunk.length?parts[k].trim():null);i+=chunk.length}
+ return out}
+
+/* ---------- helpers ---------- */
+function secs(iso){const m=/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(iso||'')||[];return(+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0)}
+function clock(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
+function ago(d){const days=Math.max(0,Math.floor((Date.now()-new Date(d))/864e5));return days===0?'hoje':days===1?'ontem':days<31?'há '+days+' dias':days<365?'há '+Math.round(days/30)+' meses':'há '+(days/365).toFixed(1).replace('.',',')+' anos'}
+const fdate=d=>new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+const daysSince=d=>Math.max(1,(Date.now()-new Date(d))/864e5);
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const chunks=(a,n)=>a.length?[a.slice(0,n),...chunks(a.slice(n),n)]:[];
+function status(t,p){$('status').classList.add('on');$('stxt').textContent=t;if(p!=null)$('pfill').style.width=p+'%'}
+function err(t){$('err').classList.toggle('on',!!t);$('err').textContent=t||''}
+
+/* ---------- mission ---------- */
+async function mission(){
+ if(busy)return;if(!KEY){openKey();return}
+ const langs=LANGS.filter(l=>langOn.includes(l.c));if(!langs.length){err('Escolha pelo menos um idioma.');return}
+ busy=true;$('go').disabled=true;document.body.classList.add('scan');err('');
+ const theme=$('q').value.trim(),depth=+$('depth').value,days=+$('period').value,dur=$('dur').value;
+ const after=new Date(Date.now()-days*864e5).toISOString().replace(/\.\d+Z$/,'Z');
+ const found=new Map();let done=0;const total=langs.length*depth;
+ try{
+  for(const L of langs){
+   let queries;
+   const M=MODES.find(m=>m.k===mode)||MODES[0];
+   let qm=new Array(depth).fill(M.k);
+   if(theme){status('Traduzindo "'+theme+'" para '+L.n.toLowerCase()+'…');const t=L.c==='pt'?theme:await tr(theme,L.c,'pt');queries=[t||theme]}
+   else if(M.k==='all')queries=['',...shuffle(L.seeds)].slice(0,depth);
+   else if(M.k==='dark'){const ms=shuffle(MODES.filter(m=>m.s));queries=[];qm=[];for(let i=0;i<depth;i++){const m=ms[i%ms.length];queries.push(shuffle(m.s[L.c]||m.s.en)[0]);qm.push(m.k)}}
+   else queries=shuffle(M.s[L.c]||M.s.en).slice(0,depth);
+   let token='';
+   for(let k=0;k<depth;k++){
+    let q=theme?queries[0]:queries[k];if(q==null)break;
+    if(!q&&dur==='short')q='#shorts';
+    status('Varrendo '+L.c.toUpperCase()+' · '+(q?'"'+q+'"':'tudo')+' · '+(done+1)+'/'+total+' buscas · '+found.size+' vídeos até agora',done/total*100);
+    const p={part:'snippet',type:'video',order:'viewCount',maxResults:50,publishedAfter:after,relevanceLanguage:L.c,regionCode:L.rg};
+    const MM=MODES.find(x=>x.k===qm[k]);if(q)p.q=q;if(!theme&&MM&&MM.cat)p.videoCategoryId=MM.cat;
+    if(dur==='long')p.videoDuration=k%2?'long':'medium'; // alterna 4–20 min e 20+ min
+    if(dur==='short')p.videoDuration='short';
+    if(theme&&token)p.pageToken=token;
+    const s=await yt('search',p);done++;
+    token=s.nextPageToken||'';
+    const ids=(s.items||[]).map(i=>i.id&&i.id.videoId).filter(id=>id&&!found.has(id));
+    for(const g of chunks(ids,50)){
+     const v=await yt('videos',{part:'snippet,statistics,contentDetails',id:g.join(',')});
+     for(const it of v.items||[])found.set(it.id,{id:it.id,lang:L.c,q:q||'(geral)',mode:theme?'tema':qm[k],title:it.snippet.title,ch:it.snippet.channelId,chName:it.snippet.channelTitle,date:it.snippet.publishedAt,views:+(it.statistics.viewCount||0),likes:+(it.statistics.likeCount||0),dur:secs(it.contentDetails.duration)})}
+    if(theme&&!token&&dur!=='long')break}
+  }
+  $('fFmt').value=dur==='any'?'':dur;LS.set('f_fFmt',$('fFmt').value);
+  LS.set('mlabel',theme?'Tema: '+theme:(MODES.find(m=>m.k===mode)||MODES[0]).n);
+  const vids=[...found.values()];
+  const chIds=[...new Set(vids.map(v=>v.ch))];
+  status('Conferindo '+chIds.length+' canais…',96);
+  const chs={};
+  for(const g of chunks(chIds,50)){
+   const c=await yt('channels',{part:'snippet,statistics',id:g.join(',')});
+   for(const it of c.items||[])chs[it.id]={subs:it.statistics.hiddenSubscriberCount?null:+(it.statistics.subscriberCount||0),views:+(it.statistics.viewCount||0),count:+(it.statistics.videoCount||0),born:it.snippet.publishedAt,avatar:(it.snippet.thumbnails&&(it.snippet.thumbnails.default||{}).url)||''}}
+  pool=vids.map(v=>{const c=chs[v.ch]||{};const others=c.count>1?Math.max(0,c.views-v.views)/(c.count-1):null;
+   const base=others!=null&&others>0?others:(c.subs||null);
+   return{...v,subs:c.subs,chViews:c.views,chCount:c.count,chBorn:c.born,avatar:c.avatar,avg:others,mult:base?v.views/base:null}});
+  // translate the titles most likely to show
+  const show=filtered(pool).slice(0,80);
+  if(show.length){status('Traduzindo títulos para português…',98);const t=await trMany(show.map(v=>v.title),'pt');show.forEach((v,i)=>v.pt=t[i])}
+  const nAuto=+$('auto').value,top=filtered(pool).slice(0,nAuto);
+  for(let i=0;i<top.length;i++){const v=top[i];status('Conferindo se alguém no Brasil já faz isso bem feito · '+(i+1)+'/'+top.length,98);
+   if(!v.pt)v.pt=await tr(v.title,'pt');try{v.br=await brSearch(brQuery(v))}catch(e){if(e.reason&&/quota/i.test(e.reason))throw e}}
+  LS.set('pool',pool);LS.set('lastAt',Date.now());
+  const n=filtered(pool).length;
+  status('Missão concluída · '+total+' buscas · '+vids.length+' vídeos · '+chIds.length+' canais · '+n+' nichos validados'+(top.length?' · Brasil conferido nos '+top.length+' melhores':''),100);
+  view='r';render();
+ }catch(e){err(e.message||String(e));$('status').classList.remove('on')}
+ busy=false;$('go').disabled=false;document.body.classList.remove('scan')}
+
+/* ---------- filtering & rendering ---------- */
+function filtered(list){
+ const fm=$('fFmt').value,maxS=+$('fSubs').value,minM=+$('fMult').value,minV=+$('fViews').value,lg=$('fLang').value,srt=$('fSort').value;
+ const r=list.filter(v=>v.subs!=null&&v.subs<=maxS&&v.views>=minV&&(v.mult||0)>=minM&&(!lg||v.lang===lg)&&(!fm||(fm==='short')===isShort(v)));
+ const key={mult:v=>v.mult,views:v=>v.views,vpd:v=>v.views/daysSince(v.date),new:v=>+new Date(v.date)}[srt];
+ return r.sort((a,b)=>key(b)-key(a))}
+const fmtName=v=>{const m=MODES.find(x=>x.k===v.mode&&x.s);return m?m.n:''};
+function card(v){
+ const novo=v.chBorn&&daysSince(v.chBorn)<180,tema=v.subs!=null&&v.views>=10*Math.max(v.subs,1),um=v.chCount&&v.chCount<=3;
+ const url='https://www.youtube.com/watch?v='+encodeURIComponent(v.id),curl='https://www.youtube.com/channel/'+encodeURIComponent(v.ch);
+ const m=v.mult?(v.mult>=100?Math.round(v.mult):v.mult.toFixed(v.mult<10?1:0)).toString().replace('.',',')+'x':'';
+ const av=/^https:\/\//.test(v.avatar||'')?esc(v.avatar):'';
+ return `<article class="card">
+ <a class="th" href="${url}" target="_blank" rel="noopener" title="Assistir no YouTube">
+  <img loading="lazy" src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="">
+  <span class="tag tl">${esc(v.lang.toUpperCase())}</span>${m?`<span class="mult" title="Views deste vídeo ÷ média dos outros vídeos do canal">${m}</span>`:''}
+  <span class="tag br">${isShort(v)?'<span style="color:var(--rd)">SHORT</span> · ':''}${v.dur?clock(v.dur):''}</span>
+  <span class="play"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span></a>
+ <div class="cb">
+  <a class="t" href="${url}" target="_blank" rel="noopener">${esc(v.title)}</a>
+  ${v.pt&&v.pt.toLowerCase()!==v.title.toLowerCase()?`<div class="pt">${esc(v.pt)}</div>`:''}
+  <div class="ch">${av?`<img src="${av}" alt="" loading="lazy">`:''}<a href="${curl}" target="_blank" rel="noopener">${esc(v.chName)}</a><span style="white-space:nowrap">· ${N(v.subs)} inscritos · ${nfull.format(v.chCount||0)} vídeo${v.chCount===1?'':'s'}</span></div>
+  <div class="st"><div><b>${N(v.views)}</b><small>views</small></div><div><b>${N(v.avg!=null?Math.round(v.avg):null)}</b><small>média do canal</small></div><div><b>${N(Math.round(v.views/daysSince(v.date)))}</b><small>views/dia</small></div></div>
+  <div class="posted">Postado em <b>${fdate(v.date)}</b> · ${ago(v.date)}</div>
+  ${v.br?`<button type="button" class="brv v-${v.br.k}" data-br="${esc(v.id)}">Brasil: ${esc(v.br.txt)}</button>`:''}
+  <div class="bd">${fmtName(v)?`<span class="b-fmt">${esc(fmtName(v))}</span>`:''}<span class="b-val">Nicho validado</span>${tema?'<span class="b-tema" title="Views 10x maiores que o número de inscritos: quem puxou foi o tema, não o canal">Tema puxou</span>':''}${novo?'<span class="b-novo">Canal novo · '+ago(v.chBorn).replace('há ','')+'</span>':''}${um?'<span class="b-um">Só '+v.chCount+' vídeo'+(v.chCount>1?'s':'')+'</span>':''}</div>
+  <div class="act"><a class="w" href="${url}" target="_blank" rel="noopener">Assistir</a><button type="button" data-br="${esc(v.id)}">${v.br?'Ver Brasil':'Conferir Brasil'}</button><button type="button" class="sv" data-sv="${esc(v.id)}" aria-pressed="${!!saved[v.id]}" aria-label="Salvar" title="Salvar">★</button></div>
+ </div></article>`}
+function render(){
+ $('tabR').setAttribute('aria-selected',view==='r');$('tabS').setAttribute('aria-selected',view==='s');
+ $('nSaved').textContent=Object.keys(saved).length;
+ const list=view==='s'?filteredSaved():filtered(pool);
+ const at=LS.get('lastAt',0);
+ const ml=LS.get('mlabel','');$('rtitle').textContent=view==='s'?'Nichos salvos':list.length?list.length+' vídeo'+(list.length>1?'s':'')+' fora da curva'+(ml?' · '+ml:''):'Resultados';
+ let html=list.map(card).join('');
+ if(!list.length){
+  html=view==='s'?'<div class="empty"><h3>Nada salvo ainda</h3>Toque na ★ de um vídeo para guardar o nicho aqui.</div>':
+   pool.length?'<div class="empty"><h3>Nenhum vídeo passou nos filtros</h3>A missão trouxe '+pool.length+' vídeos, mas nenhum bate com os filtros acima. Tente aumentar o tamanho do canal ou diminuir o multiplicador. Não gasta cota.</div>':
+   '<div class="empty"><h3>Pronto para a primeira missão</h3>Escolha o que minerar e toque em <b>Iniciar missão</b>. O agente varre o YouTube em inglês, espanhol, alemão e japonês atrás de canais com menos de 10 mil inscritos que têm vídeo com 10, 20 vezes a média do canal. Depois confere se alguém no Brasil já faz isso bem feito.</div>'}
+ $('grid').innerHTML=html;
+ if(at&&view==='r'&&pool.length&&!$('status').classList.contains('on'))status('Última missão: '+new Date(at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+' · '+pool.length+' vídeos coletados',100)}
+function filteredSaved(){const lg=$('fLang').value,fm=$('fFmt').value;return Object.values(saved).filter(v=>(!lg||v.lang===lg)&&(!fm||(fm==='short')===isShort(v))).sort((a,b)=>(b.mult||0)-(a.mult||0))}
+function cost(){const n=langOn.length*+$('depth').value+ +$('auto').value;$('cost').innerHTML='Esta missão gasta cerca de <b>'+nfull.format(n*100+n*2+5)+'</b> unidades da cota (dá para fazer umas '+Math.max(1,Math.floor(10000/(n*102+5)))+' missões assim por dia).'}
+function drawModes(){$('modes').innerHTML=MODES.map(m=>`<button type="button" class="mode" data-m="${m.k}" aria-pressed="${m.k===mode}"><b>${esc(m.n)}</b><small>${esc(m.d)}</small></button>`).join('')}
+function drawLangs(){drawModes();$('langs').innerHTML=LANGS.map(l=>`<button type="button" class="chip" data-l="${l.c}" aria-pressed="${langOn.includes(l.c)}">${l.c.toUpperCase()} · ${l.n}</button>`).join('');
+ $('fLang').innerHTML='<option value="">Todos</option>'+LANGS.map(l=>`<option value="${l.c}">${l.n}</option>`).join('');cost()}
+
+/* ---------- Brazil check ---------- */
+let brVid=null;
+async function openBr(id){
+ brVid=pool.find(v=>v.id===id)||saved[id];if(!brVid)return;
+ $('brOrig').innerHTML='<b style="color:var(--ink)">'+esc(brVid.title)+'</b><br>'+N(brVid.views)+' views em um canal de '+N(brVid.subs)+' inscritos';
+ $('brOut').innerHTML=brVid.br?brHtml(brVid.br):'';$('brQ').value=brVid.br?brVid.br.q:brVid.pt?brQuery(brVid):'';$('brGo').textContent=brVid.br?'Buscar de novo':'Conferir';$('dBr').showModal();
+ if(!brVid.pt){$('brQ').placeholder='Traduzindo…';const t=await tr(brVid.title,'pt');brVid.pt=t;$('brQ').value=brQuery(brVid);$('brQ').placeholder=''}}
+const brQuery=v=>(v.pt||v.title).replace(/[|#【】\[\]()]/g,' ').replace(/\s+/g,' ').trim().slice(0,90);
+async function brSearch(q){
+ const s=await yt('search',{part:'snippet',type:'video',maxResults:15,q,relevanceLanguage:'pt',regionCode:'BR',order:'relevance'});
+ const ids=(s.items||[]).map(i=>i.id&&i.id.videoId).filter(Boolean);
+ let vids=[];if(ids.length){const v=await yt('videos',{part:'snippet,statistics',id:ids.join(',')});vids=(v.items||[]).map(it=>({id:it.id,title:it.snippet.title,ch:it.snippet.channelTitle,date:it.snippet.publishedAt,views:+(it.statistics.viewCount||0)}))}
+ vids.sort((a,b)=>b.views-a.views);
+ const big=vids.filter(v=>v.views>=100000).length,mid=vids.filter(v=>v.views>=20000).length;
+ const [k,txt,sub]=big>=3?['full','Já fazem bem feito no Brasil',big+' vídeos parecidos em português passaram de 100 mil views.']:
+  big>=1||mid>=3?['mid','Tem gente, mas dá para fazer melhor',(big?big+' vídeo'+(big>1?'s':'')+' acima de 100 mil views. ':'Só vídeos médios. ')+'Entre com um ângulo melhor.']:
+  ['open','Ninguém faz no Brasil: é aqui que você entra','Nenhum vídeo parecido em português passou de 100 mil views.'];
+ return{q,k,txt,sub,at:Date.now(),vids:vids.map(v=>({...v,title:v.title.slice(0,200)}))}}
+function brHtml(r){
+ return `<div class="verdict v-${r.k}">${esc(r.txt)}<div style="font:500 14px Inter;margin-top:4px;color:var(--ink)">${esc(r.sub)}</div></div>
+ <div class="hint">Busca feita: "${esc(r.q)}" · ${new Date(r.at).toLocaleDateString('pt-BR')}</div>
+ <div class="br-list">${r.vids.map(v=>`<a class="br-it" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" loading="lazy"><div class="x"><b>${esc(v.title)}</b>${esc(v.ch)} · ${N(v.views)} views · postado em ${fdate(v.date)}</div></a>`).join('')||'<div class="hint">Nenhum vídeo em português encontrado para essa busca.</div>'}</div>`}
+async function checkBr(){
+ const q=$('brQ').value.trim();if(!q||!KEY||!brVid)return;const out=$('brOut');
+ out.innerHTML='<div class="hint">Procurando no YouTube Brasil…</div>';$('brGo').disabled=true;
+ try{brVid.br=await brSearch(q);out.innerHTML=brHtml(brVid.br);$('brGo').textContent='Buscar de novo';LS.set('pool',pool);if(saved[brVid.id]){saved[brVid.id]=brVid;LS.set('saved',saved)}render()}
+ catch(e){out.innerHTML='<div class="err on">'+esc(e.message)+'</div>'}
+ $('brGo').disabled=false}
+
+/* ---------- dicas ---------- */
+const TIPS=[
+ 'Com pressa? Deixe em <b>Canal dark: tudo</b> e aperte <b>Iniciar missão</b>: ele mistura animações, terror, mapas, novelinhas com IA, quiz e documentários numa busca só.',
+ '<b>Nicho validado</b> é canal pequeno (menos de 10 mil inscritos) com vídeo que fez <b>10, 20 vezes a média</b> do próprio canal. Quem puxa a view é o tema, não o tamanho do canal.',
+ 'Quer o que está <b>crescendo agora</b>? Em "Ordenar por", escolha <b>Views por dia</b>. Os vídeos que mais sobem aparecem primeiro.',
+ 'Os filtros dos resultados (tamanho do canal, multiplicador, views mínimas, Shorts ou longos) <b>não gastam cota</b>. Mexa à vontade depois da missão.',
+ 'Os selos <b>Canal novo</b> e <b>Só 1 vídeo</b> juntos são o sinal mais forte: o tema explodiu sozinho, sem audiência antes.',
+ 'Antes de decidir, veja o <b>Brasil</b> do cartão. "Ninguém faz no Brasil" é onde você entra. "Já fazem bem feito" pede um ângulo diferente.',
+ 'Período de <b>7 dias</b> mostra o que está explodindo agora. <b>90 dias ou 6 meses</b> mostra nichos que se sustentam no tempo.',
+ '<b>Japonês e alemão</b> costumam ter formatos que ainda não chegaram aqui. Vale ligar mais idiomas quando a cota deixar.',
+ 'Formato saturando (tipo novelinha de fruta) aparece como <b>"Já fazem bem feito no Brasil"</b>. Não descarte: troque o personagem, o tema ou o tom.',
+ 'Assista ao vídeo antes de copiar a ideia. Repare no <b>gancho dos 3 primeiros segundos</b>, no ritmo, na thumb e no título. Adapte, não copie.',
+ 'Só quer Shorts? Em <b>Buscar</b>, escolha <b>Só Shorts</b>. A etiqueta vermelha SHORT aparece na miniatura.',
+ 'Achou um nicho bom? Toque na <b>★</b> para guardar e use <b>Exportar planilha</b> para planejar a semana de vídeos.',
+ 'A cota grátis é de <b>10.000 unidades por dia</b> e cada busca custa 100. A profundidade <b>Rápida</b> economiza. A cota volta às 5h da manhã.',
+ 'Tem um assunto na cabeça? Escreva o tema em <b>português</b>. Ele traduz sozinho para cada idioma e usa o tema no lugar do botão.',
+ 'Missão vazia? Diminua o multiplicador para <b>5x</b> ou aumente o canal para <b>50 mil inscritos</b> nos filtros. Não gasta cota.'
+];
+let tipI=(LS.get('tipi',-1)+1)%TIPS.length;LS.set('tipi',tipI);let tipT=null;
+function showTip(i){tipI=(i+TIPS.length)%TIPS.length;const el=$('tiptxt');el.classList.add('fade');setTimeout(()=>{el.innerHTML=TIPS[tipI];$('tipN').textContent=(tipI+1)+'/'+TIPS.length;el.classList.remove('fade')},180)}
+function tipTimer(){clearInterval(tipT);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)tipT=setInterval(()=>showTip(tipI+1),12000)}
+$('tipPrev').onclick=()=>{showTip(tipI-1);tipTimer()};$('tipNext').onclick=()=>{showTip(tipI+1);tipTimer()};
+$('tipbar').addEventListener('mouseenter',()=>clearInterval(tipT));$('tipbar').addEventListener('mouseleave',tipTimer);
+function openTips(){$('tipList').innerHTML=TIPS.map(t=>'<li>'+t+'</li>').join('');$('dTips').showModal()}
+$('tipAll').onclick=openTips;$('bubble').onclick=openTips;
+$('tiptxt').innerHTML=TIPS[tipI];$('tipN').textContent=(tipI+1)+'/'+TIPS.length;tipTimer();
+
+/* ---------- key ---------- */
+function openKey(){$('keyIn2').value=KEY;$('dKey').showModal()}
+function saveKey(v){v=v.trim();if(!v)return;KEY=v;LS.set('key',v);boot();try{$('dKey').close()}catch{}}
+function boot(){$('setup').hidden=!!KEY;$('app').hidden=!KEY;quota();drawLangs();render()}
+
+/* ---------- CSV ---------- */
+function csv(){
+ const list=view==='s'?filteredSaved():filtered(pool);if(!list.length)return;
+ const rows=[['Idioma','Título','Título em PT','Link','Canal','Inscritos','Vídeos no canal','Views','Média do canal','Multiplicador','Publicado','Link do canal']];
+ for(const v of list)rows.push([v.lang,v.title,v.pt||'','https://www.youtube.com/watch?v='+v.id,v.chName,v.subs,v.chCount,v.views,v.avg!=null?Math.round(v.avg):'',v.mult?v.mult.toFixed(1):'',v.date.slice(0,10),'https://www.youtube.com/channel/'+v.ch]);
+ const t='﻿'+rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='nichos-'+new Date().toLocaleDateString('en-CA')+'.csv';document.body.appendChild(a);a.click();a.remove()}
+
+/* ---------- events ---------- */
+$('go').onclick=mission;
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')mission()});
+$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;LS.set('mode',mode);drawModes()};
+$('langs').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const c=b.dataset.l;langOn=langOn.includes(c)?langOn.filter(x=>x!==c):[...langOn,c];LS.set('langs',langOn);drawLangs()};
+$('depth').onchange=cost;$('auto').addEventListener('change',cost);
+for(const id of['fSubs','fMult','fViews','fSort','fLang','fFmt'])$(id).onchange=()=>{LS.set('f_'+id,$(id).value);render()};
+for(const id of['fSubs','fMult','fViews','fSort','fFmt','period','dur','depth','auto']){const v=LS.get('f_'+id,null);if(v!=null&&[...$(id).options].some(o=>o.value===v))$(id).value=v}
+for(const id of['period','dur','depth','auto'])$(id).addEventListener('change',()=>LS.set('f_'+id,$(id).value));
+$('tabR').onclick=()=>{view='r';render()};$('tabS').onclick=()=>{view='s';render()};
+$('csv').onclick=csv;
+$('grid').onclick=e=>{const s=e.target.closest('[data-sv]'),b=e.target.closest('[data-br]');
+ if(s){const id=s.dataset.sv;if(saved[id])delete saved[id];else{const v=pool.find(x=>x.id===id);if(v)saved[id]=v}LS.set('saved',saved);render()}
+ if(b)openBr(b.dataset.br)};
+$('btnKey').onclick=openKey;
+$('keySave1').onclick=()=>saveKey($('keyIn1').value);$('keyIn1').addEventListener('keydown',e=>{if(e.key==='Enter')saveKey($('keyIn1').value)});
+$('keySave2').onclick=()=>saveKey($('keyIn2').value);
+$('keyShow').onclick=()=>{const i=$('keyIn2');i.type=i.type==='password'?'text':'password';$('keyShow').textContent=i.type==='password'?'Mostrar':'Ocultar'};
+$('brGo').onclick=checkBr;$('brQ').addEventListener('keydown',e=>{if(e.key==='Enter')checkBr()});
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+boot();
+}
+</script>
+</body>
+</html>
